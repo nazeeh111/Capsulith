@@ -27,7 +27,7 @@ For the complete source-to-state journey, open the bundled [`orbit.png`](example
 
 [Full workbench capture and earlier workflow evidence](docs/image-workbench-current.md).
 
-PNG uses browser-decoded RGBA as the explicit comparison baseline; QOI-only input has no independent source-pixel comparison. Images are bounded to 256 pixels per dimension and 1 MiB. This is a known-source prepared native component demonstration, not a new codec or universal format recovery. [Original QOI source, contracts, independent native/FFmpeg controls and standalone Node commands](examples/qoi/README.md).
+The PNG workflow compares against browser-decoded RGBA. A QOI file supplies no separate reference image. In this checkout you can [compare the Orbit pixels](#compare-the-orbit-pixels) against a PNG at any time after the image appears. Images are bounded to 256 pixels per dimension and 1 MiB. This is a known-source prepared native component demonstration, not a new codec or universal format recovery. [Original QOI source, contracts, independent native/FFmpeg controls and standalone Node commands](examples/qoi/README.md).
 
 For PNG input, the extracted original encoder writes a QOI file and a separate native decoder returns its pixels for comparison with browser-decoded RGBA. QOI input goes directly to the original decoder. Inspect individual bytes, preserve the initialized pixel allocation, then restore and free it in a fresh worker.
 
@@ -60,15 +60,52 @@ native pixel allocation. Reopen that file using **Reopen preserved image** to re
 worker and execute the original free. **Reopen in a fresh worker** performs the
 same fresh-instance check directly on the current retained image.
 A mismatched checkpoint is refused while the prior valid image remains available.
-Keep checkpoint bytes private if they contain private caller data. Saving a PNG
-compares pixels, not the original PNG file bytes; QOI-only input has no independent
-source-pixel comparison.
+Keep checkpoint bytes private if they contain private caller data. The PNG download saves the returned pixels. Use a separate PNG to check a QOI result.
 
 The function Studio retains the LZ4 decoder and xxHash specimens. Open **Object studio**, choose **Open original LZ4 example**, then **Run lifecycle** to create, compress, save a dictionary, checkpoint, restore, continue and free an actual compiled stream. No API key or paid service is needed. Python 3.10+ and Capstone are needed for extraction; the browser executes through the included WebAssembly emulator. Node 20+ is needed only for CLI or exported Node calls.
 
 The Studio accepts an ARM64 Mach-O dylib, inventories its functions, extracts a selected root, and lets you edit buffers, register arguments, scalar inputs and return type. The dependency view connects helpers/imports to actual call sites and original instructions. Execution events link to the named memory region and original code. Stopped executions show partial evidence without a successful-result claim.
 
 **Export portable capsule** downloads the current bytes, contract and inputs, Node/browser runners, pinned backend, full backend source/build scripts and licenses. Unzip and run `node run.cjs`, or serve that folder over HTTP and open its independent browser runner. Python, Capstone and the original binary are unnecessary for those calls. The exported API accepts different inputs, supports cancellation and enforces the declared limits.
+
+## Compare the Orbit pixels
+
+In the development workbench, choose **Load & run example** and wait for Orbit.
+Under **Compare a PNG**, choose **Use Orbit PNG**. The comparison checks
+each returned pixel against the bundled PNG. You can also use **Open PNG or
+QOI** to open the archived return below and compare it without running the example.
+
+| [Bundled Orbit PNG](examples/qoi/orbit.png) | [Archived return](docs/presentation/orbit-decoded.png) |
+| --- | --- |
+| ![Original multicolor spiral](examples/qoi/orbit.png) | ![Returned spiral captured in the earlier run](docs/presentation/orbit-decoded.png) |
+| 39,616 file bytes | 36,641 file bytes |
+
+Expected for these 128 × 96 images — **All 12,288 pixels match**. At X 64,
+Y 48, both rows read **126, 135, 250, 255**. The two files use different
+numbers of bytes to store the same 49,152 channel values.
+
+* **Choose PNG** checks your own same-size reference. A failed read or size
+  mismatch leaves the previous comparison available. **Clear** removes the
+  reference. Changing the current image starts a fresh comparison.
+* **Changes** marks even a one-step difference in any channel. Use **Previous
+  change** and **Next change** to visit every difference in row order, wrapping
+  at either end. The table shows both values and their absolute difference.
+* The preview button and table name the comparison target — **Source**,
+  **Returned** or **Reopened**. Switching panes changes which image the
+  magnifier samples. The comparison stays fixed.
+* Use **View** to magnify the comparison. Scroll inside the preview to reach
+  an edge. Its legend shows the actual scale, which can be higher for tiny
+  images. Click a pixel or focus the image and use the arrow keys. **Home**
+  and **End** jump to opposite corners. Coordinates start at zero in the
+  upper left.
+
+The optional check leaves the main result and downloads intact. It compares
+the RGBA values available to the workbench. [PNG stores unassociated
+alpha](https://www.w3.org/TR/png-3/#6AlphaRepresentation), and the
+[browser canvas conversion](https://html.spec.whatwg.org/multipage/canvas.html#premultiplied-alpha-and-the-2d-rendering-context)
+can lose color detail in transparent pixels. Interpret a match as agreement
+after import. The [display tests](tests/pixel-comparison.test.mjs) cover
+channel changes, edge coordinates and interrupted reads.
 
 ## Keep an initialized native object
 
