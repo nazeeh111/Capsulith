@@ -13,17 +13,63 @@
   <main>
     <section class="intro" aria-labelledby="workbench-title"><div><p class="eyebrow">ARM64 / QOI / RGBA</p><h1 id="workbench-title">Image <span>/ memory</span></h1></div><div class="intro-copy"><p>Run the compiled codec. Inspect its pixels. <br>Reopen the native heap in a fresh worker.</p></div><div class="instrument-mark" aria-hidden="true"><span>R</span><span>G</span><span>B</span><span>α</span></div></section>
     <section class="input-bar" aria-label="Image input"><div class="input-choice"><button id="example" class="primary">Load & run example <span aria-hidden="true">↗</span></button><label class="file-button">Open PNG or QOI<input id="image-file" type="file" accept=".png,.qoi,image/png"></label><label class="file-button quiet">Reopen preserved image<input id="state-file" type="file" accept=".json,application/json"></label></div><div class="input-identity"><span id="source-name">NO IMAGE SELECTED</span><span id="source-size">PNG / QOI · ≤256 × 256 · ≤1 MiB</span></div></section>
-    <div class="work-status" id="status" data-state="idle" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Load & run the example, or open a PNG or QOI. All work stays in this browser.</span><button id="cancel" class="cancel" disabled>Stop</button></div>
+    <div class="work-status" id="status" data-state="idle" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Choose Load &amp; run example, then Use Orbit PNG to check the pixels. Or open a local PNG or QOI.</span><button id="cancel" class="cancel" disabled>Stop</button></div>
     <p id="error" class="error" role="alert" hidden></p>
     <div class="workbench">
       <section class="views" aria-label="Image comparison">
         <div class="view-controls"><div class="operation-label"><span id="journey-label">01 / INPUT → ORIGINAL INSTRUCTIONS → PIXELS</span><p id="journey-note">Your image stays in this browser. No upload or native host loading.</p></div><label class="zoom">View<select id="zoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label><button id="run" class="primary" disabled>Run compiled codec →</button></div>
+        <section id="pixel-check" class="pixel-check" aria-labelledby="check-title" hidden>
+          <header>
+            <div><h2 id="check-title">Compare a PNG</h2><p id="check-target"></p></div>
+            <div class="check-actions">
+              <button id="check-orbit">Use Orbit PNG</button>
+              <label class="file-button">Choose PNG<input aria-describedby="check-target" id="check-file" type="file" accept=".png,image/png"></label>
+              <button id="check-clear" hidden>Clear</button>
+            </div>
+          </header>
+          <p id="check-notice" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="check-details" id="check-details" hidden>
+            <figure>
+              <div class="check-preview">
+                <div class="pixel-plane" id="check-plane">
+                  <canvas id="check-map" tabindex="0" role="img" aria-label="Pixel comparison"
+                    aria-describedby="check-legend pixel-help check-spot"></canvas>
+                  <span id="check-marker" class="pixel-marker" aria-hidden="true" hidden></span>
+                </div>
+              </div>
+              <div class="check-modes" role="group" aria-label="Comparison preview">
+                <button id="check-current" aria-pressed="false">Source</button>
+                <button id="check-reference" aria-pressed="true">PNG</button>
+                <button id="check-diff" aria-pressed="false">Changes</button>
+              </div>
+              <figcaption id="check-legend"></figcaption>
+            </figure>
+            <div class="check-data">
+              <p id="check-name"></p>
+              <h3 id="check-summary"></h3>
+              <p id="check-counts"></p>
+              <div id="check-move">
+                <button id="check-prev">← Previous change</button>
+                <button id="check-next">Next change →</button>
+              </div>
+              <p id="check-spot"></p>
+              <table aria-label="RGBA at the selected pixel">
+                <thead><tr><th scope="col">Channel</th><th scope="col">R</th><th scope="col">G</th><th scope="col">B</th><th scope="col" aria-label="Alpha">α</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row" id="check-image-label">Source</th><td id="current-0"></td><td id="current-1"></td><td id="current-2"></td><td id="current-3"></td></tr>
+                  <tr><th scope="row">PNG</th><td id="png-0"></td><td id="png-1"></td><td id="png-2"></td><td id="png-3"></td></tr>
+                  <tr><th scope="row">Absolute Δ</th><td id="delta-0"></td><td id="delta-1"></td><td id="delta-2"></td><td id="delta-3"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
         <div id="comparison-desk" class="comparison-desk" data-view="source">
         <div class="image-views"><div class="view-switch" role="group" aria-label="Image view"><button id="view-source" aria-pressed="true" aria-controls="source-view">Source</button><button id="view-result" aria-pressed="false" aria-controls="result-view" disabled>Returned pixels</button></div><div class="canvas-pair">
-          <section id="source-view" class="image-view" aria-labelledby="source-title"><div class="view-heading"><h2 id="source-title">Source image</h2><span id="source-format">WAITING</span></div><div class="image-stage"><div id="source-empty" class="empty-view"><img class="source-preview" src="../examples/qoi/orbit.png" width="128" height="96" alt="Orbit, the included multicolor spiral artwork"><p>Orbit / prepared example</p><small>PNG preview only. Load & run example<br>executes the original QOI decoder.</small></div><canvas id="source-canvas" hidden tabindex="0" role="img" aria-label="Source image. Use arrow keys to select a pixel." aria-describedby="pixel-help"></canvas></div><p id="source-caption" class="caption">No image has been decoded.</p></section>
-          <section id="result-view" class="image-view returned" aria-labelledby="result-title"><div class="view-heading"><h2 id="result-title">Returned pixels</h2><span id="result-format">RGBA / NATIVE</span></div><div class="image-stage"><div id="result-empty" class="empty-view"><div class="decode-path" aria-hidden="true"><span>QOI</span><i>↓</i><span>ARM64</span><i>↓</i><span>RGBA</span></div><p>Native output, after execution.</p><small>Load the example or open an image.<br>No result has been computed yet.</small></div><canvas id="result-canvas" hidden tabindex="0" role="img" aria-label="Native returned image. Use arrow keys to select a pixel." aria-describedby="pixel-help"></canvas></div><p id="result-caption" class="caption">Native output appears after execution.</p><div class="reopen-pixels"><button id="restore" class="primary" disabled>Reopen in a fresh worker →</button><p id="restore-brief" class="small">A successful decode preserves this image allocation.</p></div></section>
+          <section id="source-view" class="image-view" aria-labelledby="source-title"><div class="view-heading"><h2 id="source-title">Source image</h2><span id="source-format">WAITING</span></div><div class="image-stage"><div id="source-empty" class="empty-view"><img class="source-preview" src="../examples/qoi/orbit.png" width="128" height="96" alt="Orbit, the included multicolor spiral artwork"><p>Orbit / prepared example</p><small>PNG preview only. Load & run example<br>executes the original QOI decoder.</small></div><div class="pixel-plane"><canvas id="source-canvas" hidden tabindex="0" role="img" aria-label="Source image. Use arrow keys to select a pixel." aria-describedby="pixel-help"></canvas><span id="source-marker" class="pixel-marker" aria-hidden="true" hidden></span></div></div><p id="source-caption" class="caption">No image has been decoded.</p></section>
+          <section id="result-view" class="image-view returned" aria-labelledby="result-title"><div class="view-heading"><h2 id="result-title">Returned pixels</h2><span id="result-format">RGBA / NATIVE</span></div><div class="image-stage"><div id="result-empty" class="empty-view"><div class="decode-path" aria-hidden="true"><span>QOI</span><i>↓</i><span>ARM64</span><i>↓</i><span>RGBA</span></div><p>Native output, after execution.</p><small>Load the example or open an image.<br>No result has been computed yet.</small></div><div class="pixel-plane"><canvas id="result-canvas" hidden tabindex="0" role="img" aria-label="Native returned image. Use arrow keys to select a pixel." aria-describedby="pixel-help"></canvas><span id="result-marker" class="pixel-marker" aria-hidden="true" hidden></span></div></div><p id="result-caption" class="caption">Native output appears after execution.</p><div class="reopen-pixels"><button id="restore" class="primary" disabled>Reopen in a fresh worker →</button><p id="restore-brief" class="small">A successful decode preserves this image allocation.</p></div></section>
         </div></div>
-      <aside class="inspection" aria-labelledby="inspect-title"><div class="inspection-heading"><p id="pixel-origin" class="eyebrow">NO PIXELS YET</p><h2 id="inspect-title">Pixel / byte inspector</h2></div><div class="loupe-wrap"><canvas id="loupe" width="180" height="180" role="img" aria-label="Selected pixel neighborhood" hidden></canvas><div id="loupe-empty" class="loupe-empty" aria-hidden="true">· · ·<br>· ＋ ·<br>· · ·</div></div><p id="pixel-help" class="small">Select a pixel in either view. Use arrow keys or the X/Y fields to move it.</p><div class="coordinates"><label>X<input id="pixel-x" type="number" min="0" value="0" disabled></label><label>Y<input id="pixel-y" type="number" min="0" value="0" disabled></label><span id="pixel-swatch" aria-hidden="true"></span></div><dl class="channels"><div><dt>R</dt><dd id="red">—</dd></div><div><dt>G</dt><dd id="green">—</dd></div><div><dt>B</dt><dd id="blue">—</dd></div><div><dt>α</dt><dd id="alpha">—</dd></div></dl><p id="pixel-value" class="pixel-value" role="status" aria-live="polite">No pixel selected</p><details id="preserved-details" hidden><summary>Native memory &amp; instance IDs</summary><dl id="preserved-facts" hidden><div><dt>Original instance</dt><dd id="original-instance"></dd></div><div><dt>Pixel region</dt><dd id="pixel-region"></dd></div><div><dt>Restored instance</dt><dd id="restored-instance">Not restored</dd></div><div><dt>Native lifecycle</dt><dd id="free-state">Captured at a method boundary</dd></div></dl></details></aside>
+      <aside class="inspection" aria-labelledby="inspect-title"><div class="inspection-heading"><p id="pixel-origin" class="eyebrow">NO PIXELS YET</p><h2 id="inspect-title">Pixel / byte inspector</h2></div><div class="loupe-wrap"><canvas id="loupe" width="180" height="180" role="img" aria-label="Selected pixel neighborhood" hidden></canvas><div id="loupe-empty" class="loupe-empty" aria-hidden="true">· · ·<br>· ＋ ·<br>· · ·</div></div><p id="pixel-help" class="small">Select a pixel. Move with arrows or X and Y. Home and End jump to opposite corners.</p><div class="coordinates"><label>X<input id="pixel-x" type="number" min="0" value="0" disabled></label><label>Y<input id="pixel-y" type="number" min="0" value="0" disabled></label><span id="pixel-swatch" aria-hidden="true"></span></div><dl class="channels"><div><dt>R</dt><dd id="red">—</dd></div><div><dt>G</dt><dd id="green">—</dd></div><div><dt>B</dt><dd id="blue">—</dd></div><div><dt>α</dt><dd id="alpha">—</dd></div></dl><p id="pixel-value" class="pixel-value" role="status" aria-live="polite" aria-atomic="true">No pixel selected</p><details id="preserved-details" hidden><summary>Native memory &amp; instance IDs</summary><dl id="preserved-facts" hidden><div><dt>Original instance</dt><dd id="original-instance"></dd></div><div><dt>Pixel region</dt><dd id="pixel-region"></dd></div><div><dt>Restored instance</dt><dd id="restored-instance">Not restored</dd></div><div><dt>Native lifecycle</dt><dd id="free-state">Captured at a method boundary</dd></div></dl></details></aside>
         </div>
         <div id="comparison" class="comparison" hidden><span id="comparison-icon" aria-hidden="true">✓</span><div><strong id="comparison-title"></strong><p id="comparison-detail"></p></div><span id="pixel-count"></span></div>
 

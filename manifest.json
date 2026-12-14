@@ -310,20 +310,20 @@
     },
     {
       "path": "studio/image.css",
-      "bytes": 17861,
-      "sha256": "7654e6f4e81a91e72dab5a7380bb74a4ef4e832ef813d9616c1b5d9d09a40894",
+      "bytes": 22466,
+      "sha256": "c2911efe42af1f680dd71c9855ef56c278ee8d7eee43b8b7626ccc21b471f35b",
       "mode": 420
     },
     {
       "path": "studio/image.html",
-      "bytes": 9771,
-      "sha256": "8690db4fa5c91fcfc1a643ca5384911000ef35067252c9215bac65cbd814782a",
+      "bytes": 12814,
+      "sha256": "21e3712e137345d15c8be27ba82f018b344cb3872696459649c7b6f36e25fe6a",
       "mode": 420
     },
     {
       "path": "studio/image.mjs",
-      "bytes": 25220,
-      "sha256": "50fa1752c6f301606a491a88dbe4fcc7230315ed758d2a606a62a9613512395c",
+      "bytes": 34997,
+      "sha256": "4e712de21bee0145e4362434be084a62dd3a815bb228395ee66ca4641f95eacb",
       "mode": 420
     },
     {
