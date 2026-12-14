@@ -27,3 +27,92 @@
   .decode-path { flex-wrap: wrap; }
   .lifecycle { grid-template-columns: 1fr; }
 }
+
+/* Linked inspection cursors sit above the bitmaps, never in exported pixels. */
+.pixel-plane { position:relative; flex:none; line-height:0 }
+.pixel-plane:has(>canvas[hidden]) { display:none }
+.pixel-marker {
+  position:absolute; width:12px; height:12px; transform:translate(-50%,-50%);
+  border:2px solid white; outline:1px solid #101214; box-shadow:inset 0 0 0 1px #101214;
+  pointer-events:none;
+}
+.image-stage:focus-within,.check-preview:focus-within { outline:2px solid var(--amber); outline-offset:3px }
+.pixel-check {
+  margin:0 0 18px; padding:14px 16px; border:1px solid #455761; border-left:3px solid var(--accent);
+  background:#131a1e; overflow-wrap:anywhere;
+}
+.pixel-check header,.check-actions,.check-modes,#check-move {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+}
+.pixel-check header { justify-content:space-between; gap:12px }
+.pixel-check h2 { font-size:15px }
+.pixel-check p,.pixel-check figcaption { font-size:13px; color:var(--muted); line-height:1.55 }
+.pixel-check button,.pixel-check .file-button { min-height:40px; font-size:12px; padding:9px 12px }
+#check-orbit { color:var(--accent); border-color:#649eab }
+#check-notice[data-state=complete] {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+#check-notice:not(:empty) { margin-top:10px; color:var(--accent) }
+#check-notice[data-state=failed] { color:#ffbdab }
+.check-details {
+  display:grid; grid-template-columns:minmax(216px,288px) minmax(0,1fr); gap:24px;
+  margin-top:16px; padding-top:16px; border-top:1px solid #394852;
+}
+.check-details figure { margin:0; min-width:0 }
+.check-preview {
+  display:flex; overflow:auto; height:214px; padding:10px;
+  background:var(--ground); border:1px solid #455761;
+}
+/* Center small planes without pushing the first row or column offscreen at high zoom. */
+#check-plane { margin:auto }
+#check-map {
+  display:block; width:100%; height:100%; image-rendering:pixelated; cursor:crosshair; touch-action:manipulation;
+  background:repeating-conic-gradient(#45515b 0 25%,#26313a 0 50%) 0 / 12px 12px;
+}
+.check-modes { gap:0; margin:10px 0 8px }
+.check-modes button { flex:1; padding-inline:6px }
+.check-modes button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#101214 }
+.check-data { min-width:0; max-width:650px }
+#check-name,#check-spot { font:12px/1.6 var(--mono) }
+#check-summary { font-size:clamp(20px,2vw,26px); line-height:1.3; letter-spacing:-.04em; margin:4px 0 }
+#check-move { margin-top:14px }
+#check-spot { margin:16px 0 4px; color:var(--accent) }
+.check-data table {
+  width:100%; border-collapse:collapse; text-align:right;
+  font:13px/1.5 var(--mono); font-variant-numeric:tabular-nums;
+}
+.check-data td,.check-data th { border-top:1px solid var(--line); padding:6px 4px }
+.check-data th { color:var(--muted); font-weight:400 }
+.check-data th:first-child { text-align:left; padding-left:0 }
+.check-data td[data-changed=true] { color:var(--amber); font-weight:700 }
+.coordinates input, .zoom select, .file-button, button { border-color:#74808a }
+.view-heading span { font-size:10px; letter-spacing:0; text-align:right }
+@media(max-width:760px){
+  .pixel-check { padding:12px }
+  .check-actions { width:100% }
+  .check-actions button,.check-actions .file-button { flex:1 0 auto }
+  .pixel-check button,.pixel-check .file-button { min-height:44px; padding:8px; white-space:normal }
+  .check-details { grid-template-columns:minmax(0,1fr); gap:12px }
+  .check-details figure,.check-data { width:100%; max-width:480px; margin-inline:auto }
+  .check-data table { font-size:12px }
+  .check-data td,.check-data th { padding-inline:2px }
+  #check-move button { flex:1 1 0 }
+  .coordinates input { min-height:40px; padding:6px 3px; font-size:16px }
+  .channels dd { font-size:14px }
+  .view-heading { flex-wrap:wrap }
+  .view-heading span { text-align:left }
+  .operation-label,.operation-label p,.view-controls>.primary { font-size:12px }
+}
+@media(max-width:420px){
+  .inspection { grid-template-columns:80px minmax(0,1fr); gap:10px }
+  .loupe-wrap,.loupe-wrap canvas { width:80px; height:80px }
+  .coordinates { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px }
+  #pixel-swatch { display:none }
+  .input-choice { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  .input-choice button,.file-button { white-space:normal; text-align:center }
+  .zoom,.view-controls>.primary { flex-shrink:0 }
+  .view-controls>.primary { white-space:normal; flex:1 1 140px }
+}
+@media(forced-colors:active){
+  .pixel-marker { border-color:Highlight; outline-color:CanvasText }
+}
