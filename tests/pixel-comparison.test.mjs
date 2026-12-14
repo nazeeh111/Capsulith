@@ -189,3 +189,95 @@ test('independent pixel groups verify edge shapes, sparse changes and the full 2
     assert.deepEqual(a.rgba, image(w,h).rgba);
   }
 });
+
+test('the comparison target stays named when the visible pane and lens change', async () => {
+  const source = image(), returned = image(), png = image();
+  source.rgba[0] = 250;
+  const {display, $, fire, comparePng} = mount({png});
+  display(source, returned);
+  await comparePng(file());
+  const labels = name => {
+    assert.equal($('check-current').textContent, name);
+    assert.equal($('check-image-label').textContent, name);
+  };
+  for (const side of ['source', 'result', 'source']) {
+    fire('view-' + side);
+    fire(side + '-canvas', 'keydown', {key:'Home', preventDefault() {}});
+    assert.equal($('red').textContent, side === 'source' ? 250 : 0);
+    assert.equal($('current-0').textContent, 0);
+    assert.equal($('png-0').textContent, 0);
+    labels('Returned');
+  }
+  fire('check-current');
+  assert.match($('check-map')['aria-label'], /^Returned image/);
+  assert.equal($('red').textContent, 0);
+  display(source, null);
+  await comparePng(file());
+  labels('Source');
+  display(null, {...returned, restored:true});
+  await comparePng(file());
+  labels('Reopened');
+  fire('check-current');
+  assert.match($('check-map')['aria-label'], /^Reopened image/);
+});
+
+test('integer clicks can reach every row and column in the comparison at display zoom', async () => {
+  for (const [width,height] of [[256,256],[1,256],[256,1],[128,96]]) {
+    const current = image(width,height), png = image(width,height);
+    const x = Math.min(3,width-1), y = Math.min(7,height-1);
+    const changed = (y*width+x)*4;
+    png.rgba[changed] ^= 1;
+    const {display, $, fire, comparePng} = mount({png});
+    display(null,current);
+    await comparePng(file());
+    const map = $('check-map');
+    const mask = map.frame;
+    for (const zoom of [1,2,8]) {
+      $('zoom').value = String(zoom);
+      fire('zoom','change');
+      assert.equal(map.frame,mask,'zoom must not replace the comparison pixels');
+      const scale = parseFloat($('check-plane').style.width)/width;
+      assert(Number.isInteger(scale) && scale >= zoom);
+      assert.equal(parseFloat($('check-plane').style.height),height*scale);
+      // Fractional origins are common in a centered or scrolled viewport.
+      map.getBoundingClientRect = () => ({left:5.5,top:9.5,width:width*scale,height:height*scale});
+      for (let i=0; i<Math.max(width,height); i++) {
+        const a = Math.min(i,width-1), b = Math.min(i,height-1);
+        fire('check-map','click',{clientX:6+a*scale,clientY:10+b*scale});
+        assert.equal($('pixel-x').value,a);
+        assert.equal($('pixel-y').value,b);
+      }
+    }
+    for (const mode of ['diff','reference','current']) {
+      fire('check-'+mode);
+      fire('check-map','click',{clientX:6+x*8,clientY:10+y*8});
+      assert.equal($('check-spot').textContent,'('+x+', '+y+') · Change 1 of 1');
+      assert.equal($('delta-0').textContent,1);
+      assert.equal($('red').textContent,(mode === 'reference' ? png : current).rgba[changed]);
+    }
+  }
+});
+
+test('the comparison marker scrolls into view with keyboard selection', async () => {
+  const pixels = image(256,256);
+  const {display, $, fire, comparePng} = mount({png:pixels});
+  display(null, pixels);
+  await comparePng(file());
+  const stage = {
+    clientWidth:180,clientHeight:190,clientLeft:1,clientTop:1,scrollLeft:0,scrollTop:0,
+    getBoundingClientRect: () => ({left:0,top:0,right:182,bottom:192})
+  };
+  const marker = $('check-marker');
+  marker.parentElement = {parentElement:stage};
+  marker.getBoundingClientRect = () => {
+    const left = 5 + parseFloat(marker.style.left)*20.48 - stage.scrollLeft;
+    const top = 5 + parseFloat(marker.style.top)*20.48 - stage.scrollTop;
+    return {left,top,width:12,height:12,right:left+12,bottom:top+12};
+  };
+  $('zoom').value = '8';
+  fire('zoom','change');
+  fire('check-map','keydown',{key:'End',preventDefault() {}});
+  assert(stage.scrollLeft > 1800 && stage.scrollTop > 1800);
+  fire('check-map','keydown',{key:'Home',preventDefault() {}});
+  assert(stage.scrollLeft <= 0 && stage.scrollTop <= 0);
+});

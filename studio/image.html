@@ -38,7 +38,7 @@
                 </div>
               </div>
               <div class="check-modes" role="group" aria-label="Comparison preview">
-                <button id="check-current" aria-pressed="false">Current</button>
+                <button id="check-current" aria-pressed="false">Source</button>
                 <button id="check-reference" aria-pressed="true">PNG</button>
                 <button id="check-diff" aria-pressed="false">Changes</button>
               </div>
@@ -56,7 +56,7 @@
               <table aria-label="RGBA at the selected pixel">
                 <thead><tr><th scope="col">Channel</th><th scope="col">R</th><th scope="col">G</th><th scope="col">B</th><th scope="col" aria-label="Alpha">α</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Current</th><td id="current-0"></td><td id="current-1"></td><td id="current-2"></td><td id="current-3"></td></tr>
+                  <tr><th scope="row" id="check-image-label">Source</th><td id="current-0"></td><td id="current-1"></td><td id="current-2"></td><td id="current-3"></td></tr>
                   <tr><th scope="row">PNG</th><td id="png-0"></td><td id="png-1"></td><td id="png-2"></td><td id="png-3"></td></tr>
                   <tr><th scope="row">Absolute Δ</th><td id="delta-0"></td><td id="delta-1"></td><td id="delta-2"></td><td id="delta-3"></td></tr>
                 </tbody>

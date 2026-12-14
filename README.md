@@ -90,9 +90,14 @@ numbers of bytes to store the same 49,152 channel values.
 * **Changes** marks even a one-step difference in any channel. Use **Previous
   change** and **Next change** to visit every difference in row order, wrapping
   at either end. The table shows both values and their absolute difference.
-* Click an image or focus it and use the arrow keys. **Home** and **End** jump
-  to opposite corners. Coordinates start at zero in the upper left. The
-  magnifier names the image it samples.
+* The preview button and table name the comparison target — **Source**,
+  **Returned** or **Reopened**. Switching panes changes which image the
+  magnifier samples. The comparison stays fixed.
+* Use **View** to magnify the comparison. Scroll inside the preview to reach
+  an edge. Its legend shows the actual scale, which can be higher for tiny
+  images. Click a pixel or focus the image and use the arrow keys. **Home**
+  and **End** jump to opposite corners. Coordinates start at zero in the
+  upper left.
 
 The optional check leaves the main result and downloads intact. It compares
 the RGBA values available to the workbench. [PNG stores unassociated

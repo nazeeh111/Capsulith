@@ -60,12 +60,13 @@
 }
 .check-details figure { margin:0; min-width:0 }
 .check-preview {
-  display:flex; align-items:center; justify-content:center;
-  min-height:214px; padding:10px; background:var(--ground); border:1px solid #455761;
+  display:flex; overflow:auto; height:214px; padding:10px;
+  background:var(--ground); border:1px solid #455761;
 }
-#check-plane { max-width:100% }
+/* Center small planes without pushing the first row or column offscreen at high zoom. */
+#check-plane { margin:auto }
 #check-map {
-  display:block; width:100%; height:auto; image-rendering:pixelated; cursor:crosshair; touch-action:manipulation;
+  display:block; width:100%; height:100%; image-rendering:pixelated; cursor:crosshair; touch-action:manipulation;
   background:repeating-conic-gradient(#45515b 0 25%,#26313a 0 50%) 0 / 12px 12px;
 }
 .check-modes { gap:0; margin:10px 0 8px }
@@ -91,7 +92,7 @@
   .check-actions { width:100% }
   .check-actions button,.check-actions .file-button { flex:1 0 auto }
   .pixel-check button,.pixel-check .file-button { min-height:44px; padding:8px; white-space:normal }
-  .check-details { grid-template-columns:1fr; gap:12px }
+  .check-details { grid-template-columns:minmax(0,1fr); gap:12px }
   .check-details figure,.check-data { width:100%; max-width:480px; margin-inline:auto }
   .check-data table { font-size:12px }
   .check-data td,.check-data th { padding-inline:2px }

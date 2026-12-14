@@ -122,6 +122,87 @@ async function exercise(page, width) {
   console.log(width, 'match, two changes, retry, keyboard, 8× zoom, focus and axe passed');
 }
 
+async function syntheticComparison(page, width, height) {
+  const x = Math.min(3, width-1), y = Math.min(7, height-1);
+  await page.evaluate(async ({width,height,x,y}) => {
+    const make = () => ({width,height,rgba:Uint8Array.from({length:4*width*height}, (_, i) => i%4===3 ? 255 : 0)});
+    const source=make(), returned=make(), png=make();
+    source.rgba[0]=250;
+    png.rgba[4*(y*width+x)]=1;
+    viewer.display(source,returned);
+    const canvas=document.createElement('canvas');
+    canvas.width=width;
+    canvas.height=height;
+    canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(png.rgba),width,height),0,0);
+    const blob=await new Promise(resolve => canvas.toBlob(resolve));
+    await viewer.comparePng(new File([blob],'single-change.png',{type:'image/png'}));
+  }, {width,height,x,y});
+  const el = id => page.locator('#'+id);
+  assert.equal(await el('check-summary').textContent(), 'Changed pixels · 1 / '+(width*height).toLocaleString('en-US'));
+  await el('zoom').selectOption('8');
+  const map=el('check-map');
+  const size=await map.boundingBox();
+  assert.equal(size.width,8*width);
+  assert.equal(size.height,8*height);
+
+  async function pick(a,b) {
+    // Pan within the preview. Use a real integer pointer coordinate at 1× DPR.
+    const point=await map.evaluate((node,[a,b]) => {
+      const stage=node.closest('.check-preview');
+      stage.scrollIntoView({block:'center'});
+      const frame=stage.getBoundingClientRect();
+      const center=() => {
+        const rect=node.getBoundingClientRect();
+        return [rect.left+(a+.5)*rect.width/node.width,rect.top+(b+.5)*rect.height/node.height];
+      };
+      const [cx,cy]=center();
+      stage.scrollLeft+=cx-frame.left-stage.clientWidth/2;
+      stage.scrollTop+=cy-frame.top-stage.clientHeight/2;
+      const [left,top]=center().map(Math.floor);
+      return {left,top,visible:document.elementFromPoint(left,top)===node};
+    }, [a,b]);
+    assert(point.visible,JSON.stringify({width,height,a,b,point}));
+    await page.mouse.click(point.left,point.top);
+    assert.equal(await el('pixel-x').inputValue(),String(a));
+    assert.equal(await el('pixel-y').inputValue(),String(b));
+  }
+  for (const mode of ['diff','reference']) {
+    await el('check-'+mode).click();
+    await pick(0,0);
+    await pick(width-1,height-1);
+    await pick(x,y);
+    assert.equal(await el('check-spot').textContent(),'('+x+', '+y+') · Change 1 of 1');
+    assert.equal(await el('current-0').textContent(),'0');
+    assert.equal(await el('png-0').textContent(),'1');
+    assert.equal(await el('red').textContent(),mode==='reference'?'1':'0');
+    for (const key of ['End','Home']) {
+      await map.press(key);
+      assert(await map.evaluate(node => {
+        const stage=node.closest('.check-preview');
+        const frame=stage.getBoundingClientRect();
+        const mark=stage.querySelector('.pixel-marker').getBoundingClientRect();
+        return document.activeElement===node && getComputedStyle(stage).outlineStyle!=='none'
+          && mark.left>=frame.left && mark.top>=frame.top
+          && mark.right<=frame.left+stage.clientLeft+stage.clientWidth
+          && mark.bottom<=frame.top+stage.clientTop+stage.clientHeight;
+      }), 'Zoomed comparison focus and cursor must both be visible');
+    }
+  }
+  for (const side of ['source','result','source']) {
+    await el('view-'+side).click();
+    await el(side+'-canvas').press('Home');
+    assert.equal(await el('red').textContent(),side==='source'?'250':'0');
+    assert.equal(await el('current-0').textContent(),'0');
+    assert.equal(await el('png-0').textContent(),'0');
+    assert.equal(await el('check-current').textContent(),'Returned');
+    assert.equal(await el('check-image-label').textContent(),'Returned');
+  }
+  await el('check-current').click();
+  assert.match(await map.getAttribute('aria-label'),/^Returned image/);
+  assert.equal(await el('red').textContent(),'0');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth-innerWidth),0);
+}
+
 async function main() {
   const {viewScript,fixturePage} = await import('./pixel-fixture.mjs');
   const files = new Map([
@@ -147,7 +228,15 @@ async function main() {
       return route.fulfill({contentType:response[0],body:response[1]});
     });
     page.on('pageerror',error => issues.push(error.message));
-    for (const width of [320,390,768,1440]) await exercise(page,width);
+    for (const width of [320,390,768,1440]) {
+      await exercise(page,width);
+      if (width<=390) {
+        for (const [w,h] of [[256,256],[1,256],[256,1]]) {
+          await syntheticComparison(page,w,h);
+          if (w===256 && h===256) await audit(page,width,'zoomed-square');
+        }
+      }
+    }
     assert.deepEqual(issues,[]);
   } finally {
     await browser.close();

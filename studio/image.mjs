@@ -236,9 +236,24 @@ function bindImage(){
   inspectedSide=result?'result':'source';
   $('pixel-check').hidden=!target;
   if(!target)return;
-  const name=result?.restored?'Reopened image':result?'Returned image':'Browser source';
+  const side=result?.restored?'Reopened':result?'Returned':'Source';
+  $('check-current').textContent=$('check-image-label').textContent=side;
+  const name=result?side+' image':'Browser source';
   $('check-orbit').hidden=target.width!==128 || target.height!==96;
   $('check-target').textContent=`${name} · ${target.width} × ${target.height} · Compare RGBA with a same-size PNG up to 1 MiB.`;
+}
+
+function sizePreview(){
+  const {width,height}=checkTarget;
+  // Keep small images legible and never compress multiple samples into a CSS pixel.
+  const fit=Math.floor(Math.min(256/width,192/height));
+  const scale=Math.max(1,fit,Number($('zoom').value));
+  $('check-plane').style.width=width*scale+'px';
+  $('check-plane').style.height=height*scale+'px';
+  const label={current:$('check-current').textContent+' image',reference:'Reference PNG',diff:'Changed pixels'}[previewMode];
+  $('check-map').setAttribute('aria-label',label+'. Use arrows to inspect a pixel.');
+  const hint=previewMode==='diff'?'Amber marks any changed channel. Dark pixels match.':label+' · Checkerboard shows transparency.';
+  $('check-legend').textContent=scale+'× · '+hint;
 }
 
 function drawReference(mode,candidate=reference){
@@ -250,13 +265,10 @@ function drawReference(mode,candidate=reference){
   if(!context)throw new Error('Comparison preview is unavailable.');
   canvas.width=width;
   canvas.height=height;
-  $('check-plane').style.width=Math.min(256,width*192/height)+'px';
   context.putImageData(frame,0,0);
   previewMode=mode;
   for(const key of ['current','reference','diff'])$('check-'+key).setAttribute('aria-pressed',String(key===mode));
-  const label={current:'Current image',reference:'Reference PNG',diff:'Changed pixels'}[mode];
-  canvas.setAttribute('aria-label',label+'. Use arrows to inspect a pixel.');
-  $('check-legend').textContent=mode==='diff'?'Amber marks any changed channel. Dark pixels match.':label+' · Checkerboard shows transparency.';
+  sizePreview();
 }
 
 async function comparePng(file){
@@ -340,15 +352,15 @@ function markPixel(id,pixels){
   if(marker.hidden)return;
   marker.style.left=(100*(selection.x+.5)/pixels.width)+'%';
   marker.style.top=(100*(selection.y+.5)/pixels.height)+'%';
-  if(id==='check')return;
   const stage=marker.parentElement?.parentElement;
   if(!stage?.clientWidth)return;
   // Scroll just the zoomed canvas, without moving focus or the document.
   const point=marker.getBoundingClientRect(),frame=stage.getBoundingClientRect();
-  if(point.left<frame.left+4 || point.right>frame.right-4)
-    stage.scrollLeft+=point.left+point.width/2-frame.left-stage.clientWidth/2;
-  if(point.top<frame.top+4 || point.bottom>frame.bottom-4)
-    stage.scrollTop+=point.top+point.height/2-frame.top-stage.clientHeight/2;
+  const left=frame.left+stage.clientLeft,top=frame.top+stage.clientTop;
+  if(point.left<left+4 || point.right>left+stage.clientWidth-4)
+    stage.scrollLeft+=point.left+point.width/2-left-stage.clientWidth/2;
+  if(point.top<top+4 || point.bottom>top+stage.clientHeight-4)
+    stage.scrollTop+=point.top+point.height/2-top-stage.clientHeight/2;
 }
 
 function compareSelection(){
@@ -441,6 +453,7 @@ for(const [id,key] of [['pixel-x','x'],['pixel-y','y']]){
 $('zoom').addEventListener('change',()=>{
   if(input?.pixels || result)showCanvas('source-canvas',input?.pixels || result);
   if(result)showCanvas('result-canvas',result);
+  if(reference)sizePreview();
   renderPixel();
 });
 $('check-orbit').addEventListener('click',()=>comparePng());
