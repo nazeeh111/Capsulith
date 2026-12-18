@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Capsulith"
+type: software
+authors:
+  - family-names: "Abdul-Hadi"
+    given-names: "Nazeeh"
+    orcid: "https://orcid.org/0009-0002-8713-2577"
+repository-code: "https://github.com/nazeeh111/Capsulith"
+url: "https://nazeeh111.github.io/Capsulith/studio/image.html"
+version: "0.3.1"
+date-released: "2026-11-01"
+license: GPL-2.0-only
+abstract: "Capsulith runs preserved ARM64 code in Node or a browser and lets users inspect its image output and memory."
+keywords:
+  - "ARM64"
+  - "emulation"
+  - "WebAssembly"
+  - "binary preservation"
